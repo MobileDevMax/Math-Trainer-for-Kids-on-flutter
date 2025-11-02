@@ -1,0 +1,127 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
+
+void main() => runApp(MathTrainerApp());
+
+class MathTrainerApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Math Trainer for Kids',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: MathTrainerPage(),
+    );
+  }
+}
+
+class MathTrainerPage extends StatefulWidget {
+  @override
+  _MathTrainerPageState createState() => _MathTrainerPageState();
+}
+
+class _MathTrainerPageState extends State<MathTrainerPage> {
+  final _random = Random();
+  int _num1;
+  int _num2;
+  String _userAnswer = '';
+  int _score = 0;
+  int _totalQuestions = 0;
+  String _feedback = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _generateQuestion();
+  }
+
+  void _generateQuestion() {
+    setState(() {
+      _num1 = _random.nextInt(10) + 1; 
+      _num2 = _random.nextInt(10) + 1; 
+      _userAnswer = '';
+      _feedback = '';
+    });
+  }
+
+  void _checkAnswer() {
+    if (_userAnswer.isEmpty) return;
+
+    final answer = int.tryParse(_userAnswer);
+    if (answer == null) {
+      setState(() {
+        _feedback = 'Please enter a valid number';
+      });
+      return;
+    }
+
+    final correctAnswer = _num1 + _num2;
+    bool isCorrect = answer == correctAnswer;
+
+    setState(() {
+      _totalQuestions++;
+      if (isCorrect) {
+        _score++;
+        _feedback = 'Correct!';
+      } else {
+        _feedback = 'Oops! The correct answer is $correctAnswer.';
+      }
+    });
+
+    Future.delayed(Duration(seconds: 1), () {
+      _generateQuestion();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: AppBar(
+          title: Text('Math Trainer for Kids'),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              Text(
+                'Solve the addition:',
+                style: TextStyle(fontSize: 24),
+              ),
+              SizedBox(height: 20),
+              Text(
+                '$_num1 + $_num2 = ?',
+                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 20),
+              TextField(
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: 'Enter your answer',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (value) {
+                  _userAnswer = value;
+                },
+                onSubmitted: (_) => _checkAnswer(),
+              ),
+              SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: _checkAnswer,
+                child: Text('Check'),
+              ),
+              SizedBox(height: 20),
+              Text(
+                _feedback,
+                style: TextStyle(fontSize: 20, color: Colors.blue),
+              ),
+              SizedBox(height: 20),
+              Text(
+                'Score: $_score / $_totalQuestions',
+                style: TextStyle(fontSize: 18),
+              ),
+            ],
+          ),
+        ));
+  }
+}
